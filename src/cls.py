@@ -74,7 +74,7 @@ class Class:
     @classmethod
     def from_file(cls, name : str):
         struct_info = JSONStructExtract.extract(name)
-        functions   = CSVFunctionExtract.extract(name)
+        functions   = CSVFunctionExtract.extract_class(name)
         static_vars = CSVStaticVariableExtract.extract(name)
         return cls(
             name=name,

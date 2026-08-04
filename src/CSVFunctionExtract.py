@@ -39,12 +39,14 @@ def dump_prototypes(class_name : str, df : DataFrame):
 
         df.apply(to_file, axis=1)
 
-#  Returns a tuple of (Non-Virtual, and Virtual[Sorted by vmt index]) functions belonging to this class
-def extract(class_name: str) -> dict[FunctionType, Function]:
+def get_functions_csv_path():
     csv_path = DATABASE_PATH / 'plugin-sdk.out.functions.csv'
     if not csv_path.exists():
         raise FileNotFoundError('plugin-sdk.out.functions.csv not present. Try re-running IDA plugin-sdk exporter.')
+    return csv_path
 
+#  Returns a tuple of (Non-Virtual, and Virtual[Sorted by vmt index]) functions belonging to this class
+def extract_class(class_name: str) -> dict[FunctionType, Function]:
     # Cols used and their respective (type, our name)
     cols = {
         '10us': (str, 'address'),
@@ -64,14 +66,31 @@ def extract(class_name: str) -> dict[FunctionType, Function]:
         # 'ForceOverloaded': bool
     }
 
-    csv_df : DataFrame = read_csv(csv_path, dtype={k: v[0] for k, v in cols.items()}, usecols=cols.keys(), engine='c', sep=',', na_values=[], keep_default_na=False)
-    csv_df.rename(columns={k: v[1] for k, v in cols.items()}, inplace=True) # Rename columns in order for Function constructor to work
+    csv_df : DataFrame = read_csv(
+        get_functions_csv_path(),
+        dtype={
+            k: v[0] 
+            for k, v in cols.items()
+        },
+        usecols=cols.keys(),
+        engine='c',
+        sep=',',
+        na_values=[],
+        keep_default_na=False
+    )
+    csv_df.rename(  # Rename columns so that Function constructor works
+        columns={
+            k: v[1]
+            for k, v in cols.items()
+        }, 
+        inplace=True
+    )
 
     # Filter to only contain class members
     csv_df = csv_df[csv_df['demangled_name'].str.match(f'{class_name}(?:__|::)')] 
 
     # Actual function name column
-    csv_df['stripped_name'] = csv_df['demangled_name'].apply(lambda dn: extract_name_from_demangled(dn))
+    csv_df['stripped_name'] = csv_df['demangled_name'].apply(extract_name_from_demangled)
 
     # Filter out all dtors other than the real one
     # As there's another compiler generated dtor that has `deletingFlags` which just calles the original dtor
@@ -125,3 +144,36 @@ def extract(class_name: str) -> dict[FunctionType, Function]:
 
     return fns_by_type
     
+# def extract_pattern(pattern: str):
+#     regex = re.compile(pattern)
+
+#     # Cols used and their respective (type, our name)
+#     cols = {
+#         '10us': str,
+#         'Name': str,
+#         'DemangledName': str,
+#         'CC': str,
+#         'RetType': str,
+#         'ParamTypes': str,
+#         'ParamNames': str,
+#         'VTIndex': np.int16,
+#         #'Type': (str, 'prototype'),
+#         # 'Module': str,
+#         # 'IsConst': bool,
+#         # 'Refs': np.int16,
+#         # 'Comment': str,
+#         # 'Priority': bool,
+#         # 'ForceOverloaded': bool
+#     }
+
+#     csv_df : DataFrame = read_csv(
+#         get_functions_csv_path(),
+#         dtype=cols,
+#         usecols=cols.keys(),
+#         engine='c',
+#         sep=',',
+#         na_values=[],
+#         keep_default_na=False
+#     )
+
+
