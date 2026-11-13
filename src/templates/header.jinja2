@@ -29,8 +29,6 @@ class {{ "NOTSA_EXPORT_VTABLE" if vtbl_addr else "" }} {{ class_name }} : public
 {%- else -%} {# Just declarations #}
     {%- include 'header/static_vars.jinja2' %}
 {%- endif -%}
-{# Member variables #}
-{% include 'header/member_vars.jinja2' %}
 
 public:
     static void InjectHooks();
@@ -62,6 +60,9 @@ private: // Wrappers for hooks
 {% endfor -%}
 {% endif %}
 
+private:
+{# Member variables #}
+{% include 'header/member_vars.jinja2' %}
 };{# End of class #}
 
 {% if class_size %}
