@@ -21,7 +21,13 @@
 {%- if fn.is_static  -%}
     RH_ScopedGlobal{{overloaded_str}}Install
 {%- elif fn.is_virtual -%}
+{%- if fn.type == FunctionType.DTOR -%}
+    RH_ScopedVMTDestructorInstall{{overloaded_str}}VMTInstall
+{%- else %}
     RH_Scoped{{overloaded_str}}VMTInstall
+{%- endif -%}
+{%- elif fn.type == FunctionType.DTOR -%}
+    RH_ScopedDestructorInstall
 {%- else -%}
     RH_Scoped{{overloaded_str}}Install
 {%- endif -%}
@@ -36,7 +42,11 @@
     {% set additional_args = hook_enabled if fn.is_hooked else hook_disabled_locked %}
     {% set fn_name = real_function_name(fn) %}
     {% set addr = fn.address_hex %}
-    {%- if fn.is_overloaded -%}
+    {%- if fn.type == FunctionType.CTOR -%}
+        RH_ScopedConstructorInstall({{addr}}, "{{loop.index}}"{{additional_args}});
+    {%- elif fn.type == FunctionType.DTOR -%}
+        {{install_of(fn)}}({{addr}}{{additional_args}});  
+    {%- elif fn.is_overloaded -%}
         {{install_of(fn)}}({{fn_name}}, "", {{addr}}, {{overloaded_cast_of(fn)}}{{additional_args}});
     {% else -%}
         {{install_of(fn)}}({{fn_name}}, {{addr}}{{additional_args}});

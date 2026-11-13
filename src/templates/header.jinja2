@@ -54,13 +54,9 @@ public:
     virtual {{ fn_decl(fn) }}; {% if PRINT_VMT_IDX %} // {{ fn.vt_index }} {{"\n"}} {% else %} {{ "\n" }} {% endif %}
 {% endfor %}
 
-private: // Wrappers for hooks
-
-{% include 'header/constructror.jinja2' %}
-{% include 'header/destructror.jinja2' %}
-
 {# Virtual method _Reversed wrappers (Which just redirect to this class's virtual function) #}
 {% if WRAP_VIRTUALS -%}
+private: // Wrappers for hooks
 {% for fn in functions[FunctionType.VIRTUAL] %}
     {{ fn.ret_type }} {{ fn.name + "_Reversed"}}({{ fn.param_name_types }}) { return {{ class_name }}::{{ fn.name }}({{ fn.param_names }}); }
 {% endfor -%}
