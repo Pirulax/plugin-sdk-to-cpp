@@ -65,11 +65,15 @@ class Class:
             'removesuffix': str,
             'FunctionType': FunctionType,
         })
-
+        
+        files: list[Path] = []
         file_name = self.name.replace("<", "_").replace(">", "_").removeprefix("C")
         for template, out_ext in (('source', 'cpp'), ('header', 'h')):
-            with (OUTPUT_PATH / f'{file_name}.{out_ext}').open('w', encoding='UTF-8') as file:
+            file_path = OUTPUT_PATH / f'{file_name}.{out_ext}'
+            with file_path.open('w', encoding='UTF-8') as file:
                 file.write(j2env.get_template(f'{template}.jinja2').render())
+            files.append(file_path)
+        return files
 
     @classmethod
     def from_file(cls, name : str):

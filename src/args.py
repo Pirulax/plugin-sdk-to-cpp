@@ -89,6 +89,11 @@ parser.add_argument(
     action='store_true',
     help='Print variable information in the header (Currently only the address is printed)'
 )
+parser.add_argument(
+    '--open',
+    action='store_true',
+    help='Open the generated files after processing'
+)
 # TODO
 # parser.add_argument(
 #     '--norwv3d',
@@ -133,6 +138,7 @@ CATEGORY : str = args.category
 PRINT_VMT_IDX : bool = args.print_vmt_idx
 PRINT_VMT_INFO : bool = args.print_vmt_info
 PRINT_MEM_VAR_INFO : bool = args.print_mem_var_info
+OPEN: bool = args.open
 
 # Checking this here after it has been fixed
 if not DATABASE_PATH.exists():

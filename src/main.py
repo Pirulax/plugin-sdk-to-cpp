@@ -1,5 +1,7 @@
 from pathlib import Path
 import os
+import platform
+import subprocess
 from cls import Class
 
 # The program is meant to be run from the root dir (eg.: Where LICENSE is)
@@ -11,14 +13,20 @@ if Path.cwd().name != 'src':
 
 import args
 
+def open_file(filepath):
+  current_os = platform.system()
+
+  if current_os == 'Windows':
+    os.startfile(filepath)
+  elif current_os == 'Darwin':  # macOS
+    subprocess.run(['open', filepath], check=True)
+  else:  # Linux and other Unix-like systems
+    subprocess.run(['xdg-open', filepath], check=True)
 
 if __name__ == '__main__':
-    def process_one(name : str):
-        Class.from_file(name).render_to_file()
-    
-    if args.CLASSES_TO_PROCESS is not None:
-        for cls_name in args.CLASSES_TO_PROCESS:
-            print(f"Processing {cls_name}...")
-            process_one(cls_name)
-    else:
-        process_one(args.args.class_name)
+    for cls_name in (args.CLASSES_TO_PROCESS or [args.args.class_name]):
+        print(f"Processing {cls_name}...")
+        files = Class.from_file(cls_name).render_to_file()
+        if args.OPEN:
+            for file in files:
+                open_file(file)
