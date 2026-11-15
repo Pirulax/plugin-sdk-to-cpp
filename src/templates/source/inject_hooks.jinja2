@@ -43,7 +43,11 @@ RH_Scoped{{overloaded_str}}Install
 {% set fn_name = real_function_name(fn) %}
 {% set addr = fn.address_hex %}
 {%- if fn.type == FunctionType.CTOR -%}
+{%- if fn.param_types -%}
+RH_ScopedConstructorInstall({{addr}}, "{{loop.index}}"{{additional_args or ", {}"}}, {{fn.param_types}});
+{% else -%}
 RH_ScopedConstructorInstall({{addr}}, "{{loop.index}}"{{additional_args}});
+{% endif -%}
 {%- elif fn.type == FunctionType.DTOR -%}
 {{install_of(fn)}}({{addr}}{{additional_args}});
 {%- elif fn.is_overloaded -%}
