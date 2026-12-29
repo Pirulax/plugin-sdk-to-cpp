@@ -7,17 +7,9 @@ from args import OUTPUT_PATH, DEBUG_MODE
 import numpy as np
 from pandas import read_csv
 
-from models.Function import FunctionType, Function
+from models.Function import FunctionType, Function, extract_name_from_demangled
 
 from args import DATABASE_PATH, DEBUG_MODE, DUMP_PROTOTYPES
-
-# Extract function name from DemangledName column
-name_re = re.compile(r'::(~?\w+)\(*?')
-
-
-def extract_name_from_demangled(demangled_name : str):
-    name = demangled_name.replace('__', '::')
-    return name_re.search(name).group(1)
 
 # https://stackoverflow.com/questions/363944
 def first_of_list_or(list, default_value):

@@ -8,7 +8,8 @@ import ArgsExtract
 from args import ASSUMED_CC
 from models import Type
 
-name_re = re.compile(r'(?:::|__)(~?\w+)')
+# Keep allocation and deallocation operators distinct during overload detection.
+name_re = re.compile(r'::(operator\s+(?:new|delete)\b(?:\[\])?|~?\w+)')
 
 def extract_name_from_demangled(demangled_name : str):
     name = demangled_name.replace('__', '::')
